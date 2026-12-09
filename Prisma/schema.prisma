@@ -1,0 +1,49 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  password     String
+  salary       Int
+  isVerified   Boolean       @default(false)
+  rules        Rule[]
+  transactions Transaction[]
+  createdAt    DateTime      @default(now())
+}
+
+model Rule {
+  id          String @id @default(cuid())
+  userId      String
+  user        User   @relation(fields: [userId], references: [id])
+  destination String
+  type        String // PERCENTAGE or FIXED
+  value       Int
+  createdAt   DateTime @default(now())
+}
+
+model Transaction {
+  id          String      @id @default(cuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  totalAmount Int
+  idempotencyKey String   @unique
+  createdAt   DateTime    @default(now())
+  items       SplitItem[]
+}
+
+model SplitItem {
+  id            String      @id @default(cuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  destination   String
+  amount        Int
+  status        String      @default("COMPLETED")
+}
