@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16
+    container_name: paysplit-db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: paysplit
+      POSTGRES_PASSWORD: paysplit123
+      POSTGRES_DB: paysplit_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://paysplit:paysplit123@db:5432/paysplit_db
+
+volumes:
+  postgres_data:
